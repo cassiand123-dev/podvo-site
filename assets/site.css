@@ -2,7 +2,7 @@
    Charcoal ground and surface, Amber for the one thing to press, DM Sans, grey pill chips,
    hairlines between sections. Read index.html's opening comment first.
 
-   Motion is kept to what the app itself does: the logo talks, the waveforms breathe, the
+   Motion is kept to what the app itself does: the waveforms breathe, the
    ad-skip bar plays through a break, and screens settle in once as they scroll into view.
    Nothing floats, bobs or pulses. */
 
@@ -33,7 +33,7 @@
   --amber: #F5BC62;            /* CharcoalCtaColor.AMBER */
   --amber-deep: #E0A74E;
   --on-amber: #1C1C1C;
-  --silver: #D4D9EC;           /* the logo's stand */
+  --silver: #D4D9EC;           /* a cool silver for quiet marks and links */
   --gutter: 20px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -471,11 +471,6 @@ main {
   margin-left: -5.5px;
   border-radius: 50%;
   background: #050505;
-}
-
-.talker {
-  width: 100%;
-  height: auto;
 }
 
 /* ---- Section headings ------------------------------------------------------------------- */
@@ -1441,6 +1436,12 @@ main {
   border-radius: 30px;
   overflow: hidden;
   box-shadow: 0 0 0 1px rgba(212, 217, 236, 0.2);
+}
+
+.logo-big svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .finale-title {

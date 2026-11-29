@@ -3,7 +3,7 @@
   podvo.co.uk's home page. It is dressed as the app in its Charcoal theme (theme/Color.kt):
   the #1C1C1C ground, Amber for the one main action, DM Sans, grey filter chips, hairlines
   between sections instead of card backgrounds, and artwork-coloured cards only where the
-  app has them (For You). The logo talks the way PodPlayLogo.kt does (assets/site.js).
+  app has them (For You). The logo is the app's cactus microphone, and stays still as it does there.
 
   The screenshots in assets/shots/ come from a clean `daily` build of main in Charcoal, with
   no testing switches on. Retake them when the screens they show change.
@@ -494,36 +494,15 @@
   <div class="wave wave-finale" data-wave="finale" aria-hidden="true"></div>
   <div class="finale-inner wrap reveal">
     <div class="logo-big" aria-hidden="true">
-      <svg class="talker" viewBox="0 0 288 288">
-        <defs>
-          <linearGradient id="h2-head" gradientUnits="userSpaceOnUse" x1="132" y1="0" x2="300" y2="0">
-            <stop offset="0" stop-color="#F7FAFC"/><stop offset="1" stop-color="#CBD2E6"/>
-          </linearGradient>
-          <linearGradient id="h2-stem" gradientUnits="userSpaceOnUse" x1="136" y1="0" x2="296" y2="0">
-            <stop offset="0" stop-color="#E8ECF7"/><stop offset="1" stop-color="#A6AFCB"/>
-          </linearGradient>
-          <clipPath id="h2-tile"><rect x="72" y="72" width="288" height="288"/></clipPath>
-        </defs>
-        <g transform="translate(-72 -72)" clip-path="url(#h2-tile)">
-          <rect x="72" y="72" width="288" height="288" fill="#1C1C1C"/>
-          <rect x="88" y="299" width="22" height="160" rx="11" fill="#D4D9EC"/>
-          <rect x="322" y="299" width="22" height="160" rx="11" fill="#D4D9EC"/>
-          <path fill="url(#h2-stem)" d="M140,347 H292 A4,4 0 0 1 296,351 V407 A60,60 0 0 1 236,467 H196 A60,60 0 0 1 136,407 V351 A4,4 0 0 1 140,347 Z"/>
-          <rect x="124" y="311" width="184" height="21" rx="10.5" fill="#D4D9EC"/>
-          <path fill="url(#h2-head)" d="M208,122 H224 A76,76 0 0 1 300,198 V292 A8,8 0 0 1 292,300 H140 A8,8 0 0 1 132,292 V198 A76,76 0 0 1 208,122 Z"/>
-          <g class="eye eye-left">
-            <path fill="none" stroke="#000" stroke-width="7" d="M155.83,216.02 A22,22 0 1 1 197.17,216.02"/>
-            <rect class="bar" x="162.5" y="207.94" width="6" height="11.62" rx="3"/>
-            <rect class="bar" x="173.5" y="198" width="6" height="31.5" rx="3"/>
-            <rect class="bar" x="184.5" y="209.09" width="6" height="9.32" rx="3"/>
-          </g>
-          <g class="eye eye-right">
-            <path fill="none" stroke="#000" stroke-width="7" d="M234.83,216.02 A22,22 0 1 1 276.17,216.02"/>
-            <rect class="bar" x="241.5" y="207.94" width="6" height="11.62" rx="3"/>
-            <rect class="bar" x="252.5" y="204.7" width="6" height="18.1" rx="3"/>
-            <rect class="bar" x="263.5" y="206.78" width="6" height="13.94" rx="3"/>
-          </g>
-          <path class="mouth" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M171,258 L185,258 L197,281.93 L205,240.31 L222,274.67 L236,249.46 L245,258 L259,258"/>
+      <svg viewBox="72 72 288 288">
+        <rect x="72" y="72" width="288" height="288" fill="#1C1C1C"/>
+        <g transform="translate(46.84,46.68) scale(0.33038)">
+          <path fill="#80DDB5" d="M629.5,350 A21.5,21.5 0 0 1 672.5,350 V512 A161.0,164.0 0 0 1 511.5,676.0 V633.0 A118.0,121.0 0 0 0 629.5,512 Z"/>
+          <path fill="#80DDB5" d="M350.5,445 A21.5,21.5 0 0 1 393.5,445 V512 A118.0,121.0 0 0 0 461.5,621.6 V667.9 A161.0,164.0 0 0 1 350.5,512 Z"/>
+          <path fill="#80DDB5" d="M486.5,514.8 H536.5 V720 H486.5 Z"/>
+          <path fill="#80DDB5" d="M419.5,265.5 A92,92 0 0 1 603.5,265.5 V301.75 H550.5 A11.5,11.5 0 0 0 550.5,324.75 H603.5 V356.75 H550.5 A11.5,11.5 0 0 0 550.5,379.75 H603.5 V411.75 H550.5 A11.5,11.5 0 0 0 550.5,434.75 H603.5 V514.8 A92,92 0 0 1 419.5,514.8 V434.75 H472.5 A11.5,11.5 0 0 0 472.5,411.75 H419.5 V379.75 H472.5 A11.5,11.5 0 0 0 472.5,356.75 H419.5 V324.75 H472.5 A11.5,11.5 0 0 0 472.5,301.75 H419.5 Z"/>
+          <path fill="#FFAA96" d="M430.5,716 H592.5 A6,6 0 0 1 598.5,722 V745.5 A6,6 0 0 1 592.5,751.5 H430.5 A6,6 0 0 1 424.5,745.5 V722 A6,6 0 0 1 430.5,716 Z"/>
+          <path fill="#FFAA96" d="M441.0,772 H582.0 L571.6,841.5 Q570.1,851.5 560,851.5 H463 Q452.9,851.5 451.4,841.5 Z"/>
         </g>
       </svg>
     </div>

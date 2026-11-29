@@ -1,6 +1,5 @@
-// podvo.co.uk's home page: the little motion it has. The logo talks the way the app's does,
-// the waveforms breathe, the ad-skip bar plays through a break, and screens settle in once as
-// they scroll into view. Everything reads without it, and prefers-reduced-motion stops it.
+// podvo.co.uk's home page: the little motion it has. The waveforms breathe, the ad-skip bar
+// plays through a break, and screens settle in once as they scroll into view. Everything reads without it, and prefers-reduced-motion stops it.
 // Read index.html's opening comment first.
 (function () {
   "use strict";
@@ -71,77 +70,6 @@
       all('[data-wave="hero"], [data-wave="finale"]').forEach(buildBand);
     }, 200);
   });
-
-  // ---- The talking logo ----------------------------------------------------------------
-  // The same motion as the app's PodPlayLogo.kt: the eyes are three-bar level meters that
-  // bounce and blink, and the mouth is a waveform whose four peaks breathe.
-
-  var TWO_PI = Math.PI * 2;
-  var EYE_CY = 213.75;
-  var EYE_REST = [15, 32, 15];
-  var MOUTH_X = [171, 185, 197, 205, 222, 236, 245, 259];
-  var MOUTH_DEV = [0, 0, 25, -25, 35, -17, 0, 0];
-
-  function blinkAt(ms) {
-    var t = ms % 2900;
-    if (t < 1500 || t >= 1770) return 1;
-    if (t < 1610) return 1 - 0.94 * (t - 1500) / 110;
-    if (t < 1660) return 0.06;
-    return 0.06 + 0.94 * (t - 1660) / 110;
-  }
-
-  function drawEye(eye, phase, blink) {
-    eye.setAttribute("transform",
-      "translate(0 " + EYE_CY + ") scale(1 " + blink + ") translate(0 " + -EYE_CY + ")");
-    var bars = eye.querySelectorAll(".bar");
-    for (var i = 0; i < bars.length; i++) {
-      var swing = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((phase + i * 0.31) * TWO_PI));
-      var h = EYE_REST[i] * swing;
-      bars[i].setAttribute("y", (EYE_CY - h / 2).toFixed(2));
-      bars[i].setAttribute("height", h.toFixed(2));
-    }
-  }
-
-  function drawMouth(mouth, phase) {
-    var d = "";
-    for (var i = 0; i < MOUTH_X.length; i++) {
-      var swing = MOUTH_DEV[i] === 0 ? 1 :
-        0.45 + 0.55 * (0.5 + 0.5 * Math.sin((phase + i * 0.17) * TWO_PI));
-      d += (i === 0 ? "M" : " L") + MOUTH_X[i] + "," + (258 + MOUTH_DEV[i] * swing).toFixed(2);
-    }
-    mouth.setAttribute("d", d);
-  }
-
-  var talkers = all(".talker").map(function (svg) {
-    var talker = {
-      left: one(".eye-left", svg),
-      right: one(".eye-right", svg),
-      mouth: one(".mouth", svg),
-      visible: false
-    };
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        talker.visible = entries[0].isIntersecting;
-      }).observe(svg);
-    } else {
-      talker.visible = true;
-    }
-    return talker;
-  });
-
-  function talk(ms) {
-    talkers.forEach(function (t) {
-      if (!t.visible) return;
-      var blink = blinkAt(ms);
-      var meter = (ms % 900) / 900;
-      drawEye(t.left, meter, blink);
-      drawEye(t.right, meter + 0.5, blink);
-      drawMouth(t.mouth, (ms % 1700) / 1700);
-    });
-    window.requestAnimationFrame(talk);
-  }
-
-  if (!still && talkers.length) window.requestAnimationFrame(talk);
 
   // ---- Settling in -----------------------------------------------------------------------
 
