@@ -1,7 +1,8 @@
 // The page for a shared Podvo link, https://podvo.co.uk/show#feed=<feed address>, with
-// &episode=<the episode's audio address> for an episode. Read show.html's comment first.
-// This script never sends either anywhere: it only hands them to Podvo on the same phone,
-// or copies the feed address for another podcast app.
+// &episode=<the episode's audio address> for an episode, or
+// #playlist=<name>&f=<feed address>&f=...&e=<episodes> for a playlist. Read show.html's
+// comment first. This script never sends any of it anywhere: it only hands the names to
+// Podvo on the same phone, or copies a channel's feed address for another podcast app.
 (function () {
   "use strict";
 
@@ -12,20 +13,29 @@
     return document.getElementById(id);
   }
 
-  // "a=1&b=2" into { a: "1", b: "2" }, the way Podvo's own parser reads it.
+  // "a=1&b=2" into { a: "1", b: "2" }, the way Podvo's own parser reads it. A playlist
+  // names a feed several times over, so every value of a name is also kept, in order, in
+  // out.all[name].
   function readPairs(text) {
-    var out = {};
+    var out = { all: {} };
     text.split("&").forEach(function (pair) {
       var cut = pair.indexOf("=");
       if (cut <= 0) return;
       try {
         var name = decodeURIComponent(pair.slice(0, cut));
-        out[name] = decodeURIComponent(pair.slice(cut + 1).replace(/\+/g, " "));
+        if (name === "all") return;
+        var value = decodeURIComponent(pair.slice(cut + 1).replace(/\+/g, " "));
+        out[name] = value;
+        (out.all[name] = out.all[name] || []).push(value);
       } catch (e) {
         // A broken escape: skip the pair, as the app does.
       }
     });
     return out;
+  }
+
+  function isWebAddress(text) {
+    return /^https?:\/\/\S+$/i.test(text);
   }
 
   // The shared channel (and episode), or null when the link names none. The app shares
@@ -35,19 +45,75 @@
     var query = readPairs(location.search.replace(/^\?/, ""));
     var source = fragment.feed ? fragment : query;
     var feed = (source.feed || "").trim();
-    if (!/^https?:\/\/\S+$/i.test(feed)) return null;
+    if (!isWebAddress(feed)) return null;
     var episode = (source.episode || "").trim();
     return { feed: feed, episode: episode, appMissing: fragment.app === "missing" };
   }
 
-  function linkPairs(channel) {
-    return "feed=" + encodeURIComponent(channel.feed) +
-      (channel.episode ? "&episode=" + encodeURIComponent(channel.episode) : "");
+  var PLAYLIST_LIMIT = 100;
+  var PLAYLIST_NAME_MAX = 120;
+
+  // The shared playlist, or null when the link names none. Read as the app reads it
+  // (sharedPlaylistLink in ShowShareLink.kt): each f is a channel's feed, and e lists the
+  // episodes, dot-separated, each the number of its feed in base 36, a dash and a short
+  // code of the episode's id (with ~ and a second code for some). An episode whose feed
+  // the link does not name is left out, and a link with no episode left is no playlist.
+  function sharedPlaylist() {
+    var fragment = readPairs(location.hash.replace(/^#/, ""));
+    var query = readPairs(location.search.replace(/^\?/, ""));
+    var source = fragment.all.playlist ? fragment : query;
+    if (!source.all.playlist) return null;
+    var feeds = (source.all.f || []).map(function (feed) {
+      return feed.trim();
+    });
+    var used = {};
+    var channels = 0;
+    var tokens = [];
+    (source.all.e ? source.all.e[0] : "").split(".").forEach(function (token) {
+      var parts = /^([0-9a-z]+)-([0-9a-z]{1,13})(~[0-9a-z]*)?$/i.exec(token);
+      if (!parts || tokens.length >= PLAYLIST_LIMIT) return;
+      var index = parseInt(parts[1], 36);
+      if (!(index < feeds.length) || !isWebAddress(feeds[index])) return;
+      if (!used[index]) {
+        used[index] = true;
+        channels++;
+      }
+      tokens.push(token);
+    });
+    if (!tokens.length) return null;
+    var name = source.all.playlist[0].trim().slice(0, PLAYLIST_NAME_MAX) || "Shared playlist";
+    return {
+      name: name,
+      feeds: feeds,
+      tokens: tokens,
+      channels: channels,
+      appMissing: fragment.app === "missing"
+    };
+  }
+
+  // What the link names, as the app shares it: feed and episode for a channel, and
+  // playlist, every f and e for a playlist. The feeds stay in their places, used or not,
+  // because an episode names its feed by its number.
+  function linkPairs(shared) {
+    if (shared.tokens) {
+      return "playlist=" + encodeURIComponent(shared.name) +
+        shared.feeds.map(function (feed) {
+          return "&f=" + encodeURIComponent(feed);
+        }).join("") +
+        "&e=" + shared.tokens.join(".");
+    }
+    return "feed=" + encodeURIComponent(shared.feed) +
+      (shared.episode ? "&episode=" + encodeURIComponent(shared.episode) : "");
+  }
+
+  function count(n, one) {
+    return n + " " + one + (n === 1 ? "" : "s");
   }
 
   // An Android intent: link to podplay://show?feed=...&episode=..., which every Podvo
-  // version opens (2.0.0 opens the episode's channel). Without Podvo, Chrome follows the
-  // fallback: this page again, marked app=missing.
+  // version opens (2.0.0 opens the episode's channel), or podplay://show?playlist=...
+  // for a playlist. Without Podvo, Chrome follows the fallback: this page again, marked
+  // app=missing.
   function handover(channel) {
     var back = location.origin + location.pathname + "#" + linkPairs(channel) + "&app=missing";
     return "intent://show?" + linkPairs(channel) +
@@ -59,7 +125,8 @@
   var handedOver = false;
 
   function render() {
-    var channel = sharedChannel();
+    var playlist = sharedPlaylist();
+    var channel = playlist || sharedChannel();
     var open = byId("open");
     var play = byId("play");
     var title = byId("title");
@@ -67,17 +134,28 @@
     var canOpen = Boolean(channel && android && !channel.appMissing);
 
     // Google Play hands the referrer to the app it installs, so a fresh install opens what was
-    // shared (the app's InstallReferral.kt) instead of starting from nothing.
-    play.href = channel ? PLAY + "&referrer=" + encodeURIComponent(linkPairs(channel)) : PLAY;
+    // shared (the app's InstallReferral.kt) instead of starting from nothing. A playlist is
+    // not passed on: the app reads no playlist from a referrer, so Google is told nothing.
+    play.href = channel && !playlist ?
+      PLAY + "&referrer=" + encodeURIComponent(linkPairs(channel)) : PLAY;
 
     open.hidden = !canOpen;
     open.classList.toggle("primary", canOpen);
     play.classList.toggle("primary", !canOpen);
     byId("after").hidden = !(channel && android && channel.appMissing);
-    byId("other").hidden = !(channel && !android);
+    byId("other").hidden = !(channel && !playlist && !android);
 
-    var thing = channel && channel.episode ? "episode" : "channel";
-    var shared = thing === "episode" ? "Someone shared an episode with you" :
+    // A playlist's name, and how much is in it, under the heading.
+    byId("what").hidden = !playlist;
+    if (playlist) {
+      byId("what-name").textContent = playlist.name;
+      byId("what-count").textContent = count(playlist.tokens.length, "episode") +
+        " from " + count(playlist.channels, "channel");
+    }
+
+    var thing = playlist ? "playlist" : channel && channel.episode ? "episode" : "channel";
+    var shared = thing === "playlist" ? "Someone shared a playlist with you" :
+      thing === "episode" ? "Someone shared an episode with you" :
       "Someone shared a podcast channel with you";
     if (!channel) {
       title.textContent = "Podvo";
@@ -105,7 +183,7 @@
   }
 
   byId("copy").addEventListener("click", function () {
-    var channel = sharedChannel();
+    var channel = sharedPlaylist() ? null : sharedChannel();
     if (!channel) return;
     var button = byId("copy");
     var showAddress = function () {
@@ -123,9 +201,7 @@
   window.addEventListener("hashchange", render);
   render();
 
-  // ---- The hero: a waveform behind the logo, and the logo's own face moving ------------
-
-  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ---- The hero: a waveform behind the logo ---------------------------------------------
 
   // Bars tallest in the middle, behind the logo, and tapering out to the sides. Each one
   // breathes on its own tempo (show.css), so the band ripples instead of pumping as one.
@@ -147,59 +223,5 @@
     }
   }
 
-  // The same motion as the app's PodPlayLogo.kt: the eyes are three-bar level meters that
-  // bounce and blink, and the mouth is a waveform whose four peaks breathe.
-  var TWO_PI = Math.PI * 2;
-  var EYE_CY = 213.75;
-  var EYE_REST = [15, 32, 15];
-  var MOUTH_X = [171, 185, 197, 205, 222, 236, 245, 259];
-  var MOUTH_DEV = [0, 0, 25, -25, 35, -17, 0, 0];
-
-  function blinkAt(ms) {
-    var t = ms % 2900;
-    if (t < 1500 || t >= 1770) return 1;
-    if (t < 1610) return 1 - 0.94 * (t - 1500) / 110;
-    if (t < 1660) return 0.06;
-    return 0.06 + 0.94 * (t - 1660) / 110;
-  }
-
-  function drawEye(eye, phase, blink) {
-    eye.setAttribute("transform",
-      "translate(0 " + EYE_CY + ") scale(1 " + blink + ") translate(0 " + -EYE_CY + ")");
-    var bars = eye.querySelectorAll(".bar");
-    for (var i = 0; i < bars.length; i++) {
-      var swing = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((phase + i * 0.31) * TWO_PI));
-      var h = EYE_REST[i] * swing;
-      bars[i].setAttribute("y", (EYE_CY - h / 2).toFixed(2));
-      bars[i].setAttribute("height", h.toFixed(2));
-    }
-  }
-
-  function drawMouth(mouth, phase) {
-    var d = "";
-    for (var i = 0; i < MOUTH_X.length; i++) {
-      var swing = MOUTH_DEV[i] === 0 ? 1 :
-        0.45 + 0.55 * (0.5 + 0.5 * Math.sin((phase + i * 0.17) * TWO_PI));
-      d += (i === 0 ? "M" : " L") + MOUTH_X[i] + "," + (258 + MOUTH_DEV[i] * swing).toFixed(2);
-    }
-    mouth.setAttribute("d", d);
-  }
-
-  function animateLogo() {
-    var left = byId("eye-left");
-    var right = byId("eye-right");
-    var mouth = byId("mouth");
-    function frame(ms) {
-      var meter = (ms % 900) / 900;
-      var blink = blinkAt(ms);
-      drawEye(left, meter, blink);
-      drawEye(right, meter + 0.5, blink);
-      drawMouth(mouth, (ms % 1700) / 1700);
-      window.requestAnimationFrame(frame);
-    }
-    window.requestAnimationFrame(frame);
-  }
-
   buildWave();
-  if (!still) animateLogo();
 })();

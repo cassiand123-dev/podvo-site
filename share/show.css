@@ -1,4 +1,4 @@
-/* The app's Charcoal theme (theme/Color.kt): its Amber accent, and the logo's silver. */
+/* The app's Charcoal theme (theme/Color.kt): its Amber accent, and a cool silver. */
 @font-face {
   font-family: "DM Sans";
   src: url("/share/fonts/dmsans_400.ttf") format("truetype");
@@ -19,10 +19,11 @@
   --raised: #292929;      /* CharcoalSurface */
   --ink: #FFFFFF;
   --muted: rgba(255, 255, 255, 0.6);
-  --silver: #D4D9EC;      /* the logo's stand */
-  --silver-deep: #A6AFCB; /* the logo's shaded body */
+  --silver: #D4D9EC;      /* quiet text and links */
+  --silver-deep: #A6AFCB; /* the footer's trace */
   --amber: #F5BC62;       /* Charcoal's Amber accent (CharcoalCtaColor.AMBER) */
   --amber-deep: #E0A74E;  /* and its secondary */
+  --line: rgba(212, 217, 236, 0.18); /* a hairline, as round the logo */
 }
 
 body {
@@ -50,7 +51,7 @@ main {
   text-align: center;
 }
 
-/* ---- The hero: the talking logo over a waveform -------------------------------------- */
+/* ---- The hero: the logo over a waveform ---------------------------------------------- */
 
 .hero {
   position: relative;
@@ -128,6 +129,33 @@ p {
 #lede {
   color: var(--muted);
   text-wrap: balance;
+}
+
+/* A shared playlist's name, and how many episodes and channels it holds, between two
+   hairlines. A long name wraps, and breaks inside a word before it runs off the page. */
+.what {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.what strong {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--silver);
+}
+
+.what span {
+  font-size: 15px;
+  color: var(--muted);
 }
 
 /* ---- Actions -------------------------------------------------------------------------- */
