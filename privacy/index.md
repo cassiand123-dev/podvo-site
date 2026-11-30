@@ -4,7 +4,7 @@ title: Privacy Policy for Podvo
 
 # Privacy Policy for Podvo
 
-**Last Updated:** November 22, 2026
+**Last Updated:** November 29, 2026
 
 Podvo ("we", "our", "us") is a podcast player for Android and iOS. This policy explains
 exactly what the app stores, what it sends over the network, and to whom. It is written to
@@ -26,12 +26,13 @@ servers.
 | Podcast feeds, artwork, episode audio | Fetched directly from the publisher's servers (**except feeds in the web app** — see Section 4a) |
 | **Ad-skip lookups (podcast name, episode title, episode audio URL, episode description, country, install ID, your Podvo Plus pass if you have one)** | **Sent to our ad-analysis service, `api.dawncast.uk`** |
 | **Podvo Plus: your Google Play purchase token, a code you type, or when you first used Podvo** | **Sent to our ad-analysis service, which checks a purchase with Google Play. Payment is handled by Google Play** |
-| **Podvo Plus on Android: a Google Play Integrity check when claiming a pass or starting a free episode (device and app integrity signals)** | **Made by Google Play on your phone; the sealed answer goes to our ad-analysis service, which asks Google to read it** |
+| **On Android: a Google Play Integrity check when claiming a Podvo Plus pass or starting a free episode, and about once every half hour with the player's transcript requests (device and app integrity signals)** | **Made by Google Play on your phone; the sealed answer goes to our ad-analysis service, which asks Google to read it** |
 | **Podcast searches (search text and country code)** | **Sent to Apple Podcasts search** |
 | **First-run interest questions, and Home's Popular and topic tabs (country code, chart categories, show IDs)** | **Sent to Apple Podcasts charts and lookup; your answers stay on your device** |
 | Home's Popular list (nothing about you; the same request for everyone) | Downloaded from our server, `api.dawncast.uk` |
 | **Podcast searches and discovery category lookups that Apple cannot answer (query text only)** | **Sent to our search service, `api.dawncast.uk`** |
 | **Automatic searches for recently heard guests (guest name only)** | **Sent to Apple Podcasts search; if Apple has no results, the search service fallback may receive the name** |
+| **Finding the show for an episode saved without its feed, to put back its cover and notes (show name only)** | **Sent to Apple Podcasts search; if Apple has no results, the search service fallback may receive the name** |
 | **Automatic topic enrichment (feed URL, podcast name, chapter titles, unresolved episode IDs, titles and descriptions)** | **Sent to our topic service, `api.dawncast.uk`** |
 | Browsing by guest or topic in downloaded feeds | Stays on your device |
 | **Finding a guest's episodes on other shows (guest name only)** | **Sent to Apple Podcasts search; if Apple has no results, the search service fallback may receive the name** |
@@ -201,7 +202,9 @@ app sends the following to
   side of it. These tell the service roughly where in the episode you are. These asks also
   carry a fixed **words-only flag** (`captions_only`), which tells the service to reply with
   just the words and chapter times, so the reply is small. It is the same value from every
-  install and says nothing more about you.
+  install and says nothing more about you. About once every half hour of listening with the
+  player open, one of these asks also carries a **Google Play Integrity check** on Android
+  ("Checking the app is genuine", below).
 * the **start and end times of up to three clips** the Clips page cut from the episode, only
   when the clip on screen, or the next one in the feed, has no captions yet. They are worked
   out on your phone from the episode's chapters, so they tell the service which moments the
@@ -209,6 +212,14 @@ app sends the following to
 * a **fingerprint format** (`envelope_v1`), which says which form of audio fingerprint this
   version of the app can read. It is the same fixed value from every install and says
   nothing about you or what you listen to.
+* a fixed **end-of-episode flag** (`programme_end`), which says this version of the app can use
+  the service's marker for where an episode's programme ends, so it can skip an ad inserted
+  after it. It is the same value from every install and says nothing about you or what you
+  listen to.
+* a fixed **outro flag** (`outro`), which says this version of the app can skip a show's outro
+  (its sign-off, credits and closing music) when you turn on Skip outros. The service then
+  works out where the episode's outro starts from the transcript it already holds. It is the
+  same value from every install and says nothing about you or what you listen to.
 
 When ad-skip is enabled and a list of episodes is on screen (a channel's episodes, Home,
 your Library), the app also asks `https://api.dawncast.uk/ads/summaries` which of those
@@ -253,7 +264,7 @@ keyed hashes that change each UTC day of the install ID and of the network addre
 much transcript each was sent that day. So that people sharing one network address (a
 household, or a mobile carrier's shared address) don't limit each other, it also keeps a
 keyed hash of the install ID with the first and last day it read a transcript, deleted 30
-days after the last. Transcript requests without an install ID get no transcript.
+days after the last. Transcript requests without an install ID may get no transcript.
 
 You can view it and generate a fresh one at any time under **Settings > About >
 Install ID**. Resetting it severs the link between your earlier and later lookups, with one
@@ -350,6 +361,17 @@ example "the device does not meet device integrity"), with no install ID or toke
 can't run (no Google Play, or no connection to it), the app goes without it. A request that
 fails or lacks the check may be given no free episode and no new pass; it still gets
 everything else. The iPhone and web apps don't use it.
+
+The Android app also adds the same kind of check, about once every half hour, to the requests
+for the transcript around where you are listening, so that the service can tell Podvo from a
+copy of it or a bot harvesting transcripts. It is made for that one request in the same way.
+The service asks Google to open it in the background, never making the transcript wait, and
+keeps only the verdict (passed, inconclusive, or failed, and why), in memory and against a keyed
+hash of your install ID, for up to two hours; the token itself is never stored. A missing or
+inconclusive check (an iPhone, the web app, an older version of Podvo, a phone without Google
+Play, a rooted phone, or Google not answering) never costs you any transcript. Only a check that
+shows the request didn't come from Podvo (for example a copy signed by someone else) may limit
+that installation to a few minutes of transcript at a time.
 
 ---
 
@@ -483,11 +505,15 @@ which fetches feeds directly from the publisher.
 When you share a channel, Podvo gives you a link to our website,
 `https://podvo.co.uk/show#feed=…`, which carries the channel's feed address. A shared
 episode's link also carries the address of the episode's audio file
-(`#feed=…&episode=…`), which is how the app finds it in the feed. Sharing sends nothing
+(`#feed=…&episode=…`), which is how the app finds it in the feed. A shared playlist's link
+(`#playlist=…`) carries the playlist's name, the feed address of each channel in it, and for
+each episode a short code worked out from the address of its audio file, which is how the
+app finds the episode in its channel's feed. Sharing sends nothing
 anywhere by itself: the link goes only where you send it, through the app you choose.
 
 A phone with Podvo opens the link in the app, which loads the channel or episode from its
-publisher as usual. Anywhere else the link opens a page on podvo.co.uk that says what it is
+publisher as usual; a playlist's link loads each of its channels' feeds from their
+publishers. A playlist opened this way is added to your library only if you press Save. Anywhere else the link opens a page on podvo.co.uk that says what it is
 and links to Google Play. On Android that page also hands the link to Podvo when it is
 installed.
 
@@ -647,9 +673,9 @@ Existing photos and bios remain available if a refresh fails.
 * **YouTube.** Video podcast playback uses YouTube's official embedded player. Your
   interaction with it is governed by [YouTube's Terms of Service](https://www.youtube.com/t/terms)
   and the [Google Privacy Policy](https://policies.google.com/privacy).
-* **Google Play Integrity (Android, Podvo Plus).** When the app asks for a pass or starts an
-  episode that could use a free one, Google Play services on your phone checks the device and
-  the app, and Google reads the result for our service (Section 3, "Checking the app is
+* **Google Play Integrity (Android).** When the app asks for a pass or starts an episode that
+  could use a free one, and about once every half hour with the player's transcript requests,
+  Google Play services on your phone checks the device and the app, and Google reads the result for our service (Section 3, "Checking the app is
   genuine"). Google's privacy policy governs what Google Play services collects to do this.
 * **Google Play (install referrer).** On its first start Podvo asks the Play Store app on
   your phone how it was installed. Only an install from a shared link's page answers with
