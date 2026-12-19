@@ -4,7 +4,7 @@ title: Privacy Policy for Podvo
 
 # Privacy Policy for Podvo
 
-**Last Updated:** November 29, 2026
+**Last Updated:** December 17, 2026
 
 Podvo ("we", "our", "us") is a podcast player for Android and iOS. This policy explains
 exactly what the app stores, what it sends over the network, and to whom. It is written to
@@ -25,7 +25,7 @@ servers.
 | **Only if you turn on Sync with Google Drive: subscriptions, playlists, queue, Listen Later, played episodes, resume positions, the episode in the player, playback settings, and this device's model name** | **Saved in your own Google Drive, in a hidden folder only Podvo can open. Never sent to us** |
 | Podcast feeds, artwork, episode audio | Fetched directly from the publisher's servers (**except feeds in the web app** — see Section 4a) |
 | **Ad-skip lookups (podcast name, episode title, episode audio URL, episode description, country, install ID, your Podvo Plus pass if you have one)** | **Sent to our ad-analysis service, `api.dawncast.uk`** |
-| **Podvo Plus: your Google Play purchase token, a code you type, or when you first used Podvo** | **Sent to our ad-analysis service, which checks a purchase with Google Play. Payment is handled by Google Play** |
+| **Podvo Plus: your Google Play purchase token or, on iPhone, the App Store's signed record of your subscription; a code you type (Android); or when you first used Podvo** | **Sent to our ad-analysis service, which checks a Google Play purchase with Google and an App Store purchase against Apple's signature. Payment is handled by Google Play or the App Store** |
 | **On Android: a Google Play Integrity check when claiming a Podvo Plus pass or starting a free episode, and about once every half hour with the player's transcript requests (device and app integrity signals)** | **Made by Google Play on your phone; the sealed answer goes to our ad-analysis service, which asks Google to read it** |
 | **Podcast searches (search text and country code)** | **Sent to Apple Podcasts search** |
 | **First-run interest questions, and Home's Popular and topic tabs (country code, chart categories, show IDs)** | **Sent to Apple Podcasts charts and lookup; your answers stay on your device** |
@@ -39,6 +39,7 @@ servers.
 | **Guest photos & bios (guest name/public person ID only)** | **Sent to Wikipedia and Wikidata (Wikimedia Foundation)** |
 | Snips (the moments you save from an episode) | Stay on your device |
 | **Channel and episode links you share (the channel's feed address and the episode's audio address, after the `#`)** | **Go only where you send them. Opening one loads a page from our website, `podvo.co.uk`, which never receives those addresses** |
+| **Only if you tap "Ad skip didn't work" in the player: the episode (podcast name, title, audio URL), what went wrong, where you were in it, and your install ID** | **Sent to our ad-analysis service, `api.dawncast.uk`, which keeps a keyed hash of the install ID, never the ID itself** |
 | Crash reports | Written to your device only; sent nowhere unless you explicitly share one |
 | Casting / DLNA discovery, and switching a TV on to cast to it | Stays on your local Wi-Fi network |
 
@@ -165,12 +166,18 @@ already played, and never starts an analysis of one nobody has. The Clips feed u
 same analysis to find short moments; to make Clips useful for new listeners, it can also ask
 about a small, fixed selection of current episodes from popular channels that you have not
 followed or played. If you answered the optional "What do you like?" questions, it can also
-ask about recent episodes from shows those answers suggested.
+ask about recent episodes from shows those answers suggested. If you have Podvo Plus (or use a
+test build of Podvo), it also asks about a new episode as soon as the app finds it from a channel
+you follow and listen to (one you have played recently, or set to tell you about or queue its
+new episodes), so its ads are ready when you first see it: the newest episode of each such
+channel, up to ten a week. Your phone downloads nothing for this; the service analyses the
+episode itself.
 
 ### What is sent
 
 When ad-skip is enabled and you play, download, place an episode at the front of Up Next,
-open an episode's page, or Podvo prepares an episode for the Clips discovery feed, and about
+open an episode's page, Podvo prepares an episode for the Clips discovery feed, or (with Podvo
+Plus) a channel you listen to publishes a new episode, and about
 once a day for each episode you keep downloaded (so corrections to its ad data reach it), the
 app sends the following to
 `https://api.dawncast.uk/ads`:
@@ -272,6 +279,17 @@ exception: the free episodes you have used this week move to the new ID (see "Po
 below), so the service briefly sees both IDs in that one request. Clearing app data or
 reinstalling also produces a new one.
 
+### Telling us ad skip didn't work
+
+If ad skip gets an episode wrong, the player's **⋮ > Ad skip didn't work** lets you say so.
+Nothing is sent until you pick what went wrong. Then the app sends the episode (podcast name,
+episode title, audio URL), your pick ("An ad played", "It skipped part of the show" or
+"Something else") and where you were in the episode, signed like an ad-skip lookup and with
+your install ID. The service keeps a keyed hash of the install ID with the report, never the
+ID itself, so that several reports from one installation count as one listener. It keeps one
+report per installation per episode a day, and at most 20 a day from one installation. We
+read reports to fix ad skip, and delete an episode's reports once we have looked at it.
+
 ### Turning it off
 
 **Settings > About > Episode analysis** disables the feature. When it is off, Podvo makes no
@@ -318,10 +336,18 @@ install ID). It is stored on your device and sent with each ad-skip lookup.
 
 To issue a pass, the app sends the service your install ID and one of:
 
-* **Plus:** the purchase token Google Play gives the app when you subscribe. The service asks
-  Google whether that subscription is active and when it renews. It receives no card details,
-  name or email: Google Play handles the payment.
-* **A code** you typed under **Settings > Ad skipping > Redeem a code**.
+* **Plus on Android:** the purchase token Google Play gives the app when you subscribe. The
+  service asks Google whether that subscription is active and when it renews. It receives no
+  card details, name or email: Google Play handles the payment.
+* **Plus on iPhone:** the record of your subscription that the App Store gives the app,
+  signed by Apple. It says which subscription it is, its transaction numbers, when it was
+  bought and when it renews or ends, whether it was refunded, the App Store country, the
+  price and currency, and whether it is a trial. The service checks Apple's signature on it
+  (and may ask Apple's certificate service whether Apple's signing certificates are still
+  valid, which sends nothing about you). It receives no card details, Apple Account, name or
+  email: the App Store handles the payment.
+* **A code** you typed under **Settings > Ad skipping > Redeem a code** (Android only; the
+  iPhone app has no codes).
 * **Founding listener:** the date this installation first ran Podvo.
 * **A pass you already have**, after you reset your install ID, so it can move to the new one.
 * **Your previous install ID**, once, after you reset it, so the free episodes you have used
@@ -329,8 +355,10 @@ To issue a pass, the app sends the service your install ID and one of:
 
 What the service keeps, never with a raw install ID or a raw purchase token:
 
-* for each Plus purchase, a hash of its token, when it renews, and keyed hashes of the
-  installations using it (at most five), until 30 days after it ends;
+* for each Plus purchase, a hash of its token (on iPhone, of the subscription's original
+  transaction number), when it renews, and keyed hashes of the installations using it (at
+  most five), until 30 days after it ends. The rest of the App Store's record is read once to
+  check it and not kept;
 * for each code, its label, how many times it was used, and keyed hashes of the installations
   that used it, for the life of the code;
 * for founding listeners, a keyed hash of the installation and when it claimed;
@@ -338,9 +366,17 @@ What the service keeps, never with a raw install ID or a raw purchase token:
   the free ones, for ten days;
 * how many times a pass was moved to a new install ID this month.
 
-Plus is sold only through Google Play, which bills you and lets you cancel at any time under
-**Settings > Ad skipping > Manage subscription** or in Google Play. Google's privacy policy
-covers the payment.
+Plus is sold only through Google Play on Android and the App Store on iPhone, which bill you
+and let you cancel at any time under **Settings > Ad skipping > Manage or cancel subscription**, or
+in Google Play or your Apple Account's subscriptions. Google's or Apple's privacy policy covers
+the payment. On iPhone, **Settings > Ad skipping > Restore purchases** asks the App Store again
+for a subscription you already have.
+
+If you start a free trial with **Remind me 2 days before it ends** on (it is on unless you turn
+it off on the Plus page), the app asks to show notifications and sets one reminder, on your
+device, for two days before the trial ends. It is worked out from when you subscribed and the
+trial's length. Nothing about it is sent to us. If you cancel, the app drops the reminder the
+next time it opens and sees the subscription won't renew.
 
 #### Checking the app is genuine (Android)
 
@@ -719,7 +755,7 @@ Android permissions Podvo requests, and why:
 | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | Detect Wi-Fi vs mobile data for the "download on Wi-Fi only" rule |
 | `CHANGE_WIFI_MULTICAST_STATE` | Discover Cast and DLNA devices on your local network (SSDP multicast) |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keep audio playing when the app is in the background |
-| `POST_NOTIFICATIONS` | Show the playback notification and its controls, and alerts for new episodes from channels you choose (Android 13+) |
+| `POST_NOTIFICATIONS` | Show the playback notification and its controls, alerts for new episodes from channels you choose, and the free-trial reminder if you leave it on (Android 13+) |
 | `WAKE_LOCK` | Prevent the device sleeping mid-episode |
 | `RECEIVE_BOOT_COMPLETED` | Re-register the background feed refresh after a restart |
 | `BIND_GET_INSTALL_REFERRER_SERVICE` | Ask the Play Store app once, on the first start, whether Podvo was installed from a shared link (Section 4b) |
