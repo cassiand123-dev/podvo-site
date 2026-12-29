@@ -4,7 +4,7 @@ title: Privacy Policy for Podvo
 
 # Privacy Policy for Podvo
 
-**Last Updated:** December 17, 2026
+**Last Updated:** December 29, 2026
 
 Podvo ("we", "our", "us") is a podcast player for Android and iOS. This policy explains
 exactly what the app stores, what it sends over the network, and to whom. It is written to
@@ -64,7 +64,10 @@ The following is written to your device's private app storage and is not transmi
   history clears these.
 * **Downloaded audio** — episode files you have saved for offline listening.
 * **Preferences** — playback speed, skip intervals, sleep timer, download rules, theme.
-* **Listening statistics** — total time listened, ads skipped, episodes finished.
+* **Listening statistics** — total time listened, ads skipped, episodes finished, and a record
+  of each day's listening: which episodes, for how long and at what hours. It is what the monthly
+  card in History is added up from. It never leaves the device, and clearing listening history clears
+  the daily record.
 * **Recommendations** — up to 200 recent episode listening records (episode metadata,
   time spent listening and last listening time), plus up to 500 recommendation visibility
   or dismissal records. These help rank suggestions locally; they are not uploaded.
@@ -166,7 +169,8 @@ already played, and never starts an analysis of one nobody has. The Clips feed u
 same analysis to find short moments; to make Clips useful for new listeners, it can also ask
 about a small, fixed selection of current episodes from popular channels that you have not
 followed or played. If you answered the optional "What do you like?" questions, it can also
-ask about recent episodes from shows those answers suggested. If you have Podvo Plus (or use a
+ask about recent episodes from shows those answers suggested. Tapping one of those shows to hear
+a sample asks about its two newest episodes, read-only, to find a good moment to play. If you have Podvo Plus (or use a
 test build of Podvo), it also asks about a new episode as soon as the app finds it from a channel
 you follow and listen to (one you have played recently, or set to tell you about or queue its
 new episodes), so its ads are ready when you first see it: the newest episode of each such
@@ -176,7 +180,8 @@ episode itself.
 ### What is sent
 
 When ad-skip is enabled and you play, download, place an episode at the front of Up Next,
-open an episode's page, Podvo prepares an episode for the Clips discovery feed, or (with Podvo
+open an episode's page, tap a suggested show to hear a sample, Podvo prepares an episode for the
+Clips discovery feed, or (with Podvo
 Plus) a channel you listen to publishes a new episode, and about
 once a day for each episode you keep downloaded (so corrections to its ad data reach it), the
 app sends the following to
@@ -194,16 +199,17 @@ app sends the following to
   episodes runs Monday to Sunday in your own time. Not your location or time zone name.
 * a **play flag**, only when you start playing the episode, so the service may count it as
   one of your free episodes that week
-* a **read-only flag**, only when the app is browsing (an episode's page, Clips, Snips) or
-  re-checking a downloaded episode, and wants an analysis that already exists. It tells the
-  service not to start a new one.
+* a **read-only flag**, only when the app is browsing (an episode's page, Clips, Snips),
+  playing a sample of a suggested show or re-checking a downloaded episode, and wants an
+  analysis that already exists. It tells the service not to start a new one.
 * a snip's **start and end times**, only when a snip you saved has no captions yet and the app
   asks for the words spoken in it, or when you open a snip's length to crop it on its words
   (then with half a minute either side). It tells the service which moment of the episode
   you kept.
 * the **stretch of the episode around where you are listening**, only while the full player
-  is open, so the service can send the transcript of that part: about ten minutes from a
-  minute behind the playhead, asked for again as you listen on or jump elsewhere. If you rest
+  is open, so the service can send the transcript of that part: about ten minutes from up
+  to four minutes behind the playhead (up to twenty where ads make it uncertain which part
+  you are hearing), asked for again as you listen on or jump elsewhere. If you rest
   a finger on the scrubber somewhere the app has no words for yet, it asks for about three
   minutes around that point, and a snip you are making can ask for the half minute either
   side of it. These tell the service roughly where in the episode you are. These asks also
@@ -243,9 +249,9 @@ The service replies with the positions of ads in that episode, chapter markers, 
 with their timings), and, where one exists, the
 matching YouTube video ID for the episode. To make captions, the service sends the episode's
 public audio for transcription, once per episode, to Deepgram, or to DeepInfra, Groq or
-OpenAI when that one can't answer. To find the ads, chapters, hosts and guests, it sends the
-episode's public transcript and description to AI text models from OpenAI and Anthropic
-(Claude). Nothing about you is sent with any of these.
+Google (Gemini) when that one can't answer. To find the ads, chapters, outro, hosts and
+guests, it sends the episode's public transcript and description to AI text models from
+Anthropic (Claude) and Google (Gemini). Nothing about you is sent with any of these.
 
 Audiobooks are never sent. Chapters of an audiobook (including every LibriVox book) carry no
 ads, so Podvo makes no ad-skip lookup for them, and they are also left out of the show
@@ -620,7 +626,7 @@ The response can also include chapter titles already generated and cached when t
 podcast's episodes were analysed previously. Results are cached on the backend for reuse
 across listeners and stored on your device.
 
-Public metadata may be sent to OpenAI or Anthropic (Claude) for this classification; no
+Public metadata may be sent to Anthropic (Claude) for this classification; no
 audio is sent by this feature. Changed titles or descriptions, or a deliberate topic-quality upgrade, may be
 classified again within the shared processing budget.
 
@@ -721,7 +727,8 @@ Existing photos and bios remain available if a refresh fails.
   link opens (Section 4b). Like any web host it sees the IP address and browser details of
   whoever opens the site, and GitHub's privacy statement governs that data. It never
   receives the addresses in a shared link.
-* **AI and speech-to-text services (OpenAI, Anthropic, Deepgram, DeepInfra and Groq).**
+* **AI and speech-to-text services (Anthropic, Deepgram, DeepInfra, Google
+  Gemini and Groq).**
   Our ad-analysis service sends them public episode audio, transcripts, descriptions and
   show details (Sections 3 and 5). Your app never connects to them, and nothing that
   identifies you, such as your install ID, is sent to them.
